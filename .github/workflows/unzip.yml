@@ -1,0 +1,22 @@
+name: unzip-upload
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - upload.zip
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract upload.zip into the repository root
+        run: |
+          unzip -q -o upload.zip
+          rm -f upload.zip
+          git config user.name "Erfan Ghapanvari"
+          git config user.email "erfan_ghapanvari@physics.iust.ac.ir"
+          git add -A
+          git commit -m "Add code, raw results and scripts (Zenodo 10.5281/zenodo.23689679, v2.0.0)"
+          git push
