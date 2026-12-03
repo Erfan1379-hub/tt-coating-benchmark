@@ -1,0 +1,9 @@
+{
+  "title": "tt-coating-benchmark: code and data for benchmarking tensor-train cross and other global optimizers for process-constrained antireflection coating design",
+  "upload_type": "software",
+  "description": "Python package ttcoat, scripts, raw results (JSON) and film optical-constant files accompanying the Scientific Reports article by E. Ghapanvari. Version 2.0.0 is the revised version.",
+  "creators": [{"name": "Ghapanvari, Erfan", "affiliation": "Iran University of Science and Technology"}],
+  "license": "MIT",
+  "keywords": ["antireflection coatings", "global optimization", "tensor train", "transfer-matrix method", "CVaR"],
+  "version": "2.0.0"
+}

@@ -1,0 +1,21 @@
+[TT EB] seed 0: merit=0.00817 R=0.809% ['MgF2-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD'] feas=True t=7.1s
+[TT EB] seed 1: merit=0.02141 R=1.864% ['MgF2-EB', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB'] feas=True t=7.5s
+[TT EB] seed 2: merit=0.01821 R=1.612% ['MgF2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD'] feas=True t=7.5s
+[TT EB] seed 3: merit=0.00790 R=0.749% ['MgF2-EB', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB'] feas=True t=7.1s
+[TT EB] seed 4: merit=0.00734 R=0.683% ['MgF2-EB', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB'] feas=True t=6.9s
+[TT EB] seed 5: merit=0.02141 R=1.864% ['MgF2-EB', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB'] feas=True t=7.7s
+[TT EB] seed 6: merit=0.00840 R=0.811% ['MgF2-EB', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB'] feas=True t=7.0s
+[TT EB] seed 7: merit=0.01821 R=1.612% ['MgF2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD'] feas=True t=7.2s
+[TT EB] seed 8: merit=0.02240 R=2.015% ['MgF2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD'] feas=True t=7.4s
+[TT EB] seed 9: merit=0.00835 R=0.819% ['MgF2-EB', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB'] feas=True t=7.5s
+[TT EB] seed 10: merit=0.00807 R=0.759% ['MgF2-EB', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB'] feas=True t=6.7s
+[TT EB] seed 11: merit=0.02171 R=1.654% ['MgF2-EB', 'Ta2O5-IAD', 'HfO2-EB', 'Ta2O5-IAD', 'HfO2-EB', 'Ta2O5-IAD', 'HfO2-EB', 'Ta2O5-IAD'] feas=True t=7.2s
+[TT EB] seed 12: merit=0.00311 R=0.293% ['MgF2-EB', 'Al2O3-EB', 'HfO2-EB', 'Al2O3-EB', 'HfO2-EB', 'Al2O3-EB', 'HfO2-EB', 'Al2O3-EB'] feas=True t=6.8s
+[TT EB] seed 13: merit=0.01394 R=1.205% ['MgF2-EB', 'HfO2-EB', 'TiO2-EB', 'HfO2-EB', 'TiO2-EB', 'HfO2-EB', 'TiO2-EB', 'HfO2-EB'] feas=True t=7.5s
+[TT EB] seed 14: merit=0.02884 R=2.420% ['MgF2-EB', 'HfO2-EB', 'Ta2O5-IAD', 'HfO2-EB', 'Ta2O5-IAD', 'HfO2-EB', 'Ta2O5-IAD', 'HfO2-EB'] feas=True t=7.1s
+[TT EB] seed 15: merit=0.00300 R=0.248% ['MgF2-EB', 'Al2O3-EB', 'HfO2-EB', 'Al2O3-EB', 'HfO2-EB', 'Al2O3-EB', 'HfO2-EB', 'Al2O3-EB'] feas=True t=7.1s
+[TT EB] seed 16: merit=0.00840 R=0.811% ['MgF2-EB', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB'] feas=True t=6.9s
+[TT EB] seed 17: merit=0.00887 R=0.790% ['MgF2-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD'] feas=True t=7.2s
+[TT EB] seed 18: merit=0.02090 R=1.812% ['MgF2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD', 'TiO2-EB', 'Ta2O5-IAD'] feas=True t=7.1s
+[TT EB] seed 19: merit=0.00887 R=0.790% ['MgF2-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD', 'Al2O3-EB', 'SiO2-IAD'] feas=True t=8.6s
+wrote /home/claude/work/tt-coating/tools/../results/tt_EB.json

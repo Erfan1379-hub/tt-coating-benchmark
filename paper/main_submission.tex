@@ -1,0 +1,385 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage[version=4]{mhchem}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+\usepackage[labelfont=bf,labelsep=period,font=small]{caption}
+\usepackage{microtype}
+\onehalfspacing
+\sisetup{detect-all}
+\renewcommand{\thetable}{\arabic{table}}
+\newcommand{\Rbar}{\bar{R}}
+
+\title{\Large Benchmarking tensor-train cross and other global optimizers against exhaustive enumeration for process-constrained antireflection coating design}
+\author{Erfan Ghapanvari\\[4pt]
+\small School of Physics, Iran University of Science and Technology, Tehran 1684613114, Iran\\
+\small \texttt{erfan\_ghapanvari@physics.iust.ac.ir}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Global black-box optimizers, most recently tensor-train (TT) cross methods, are regularly proposed for optical coating design, but are usually tested on idealised dispersion models and unrestricted material sets. We benchmark them on broadband (400--800~nm) antireflection coatings on BK7 using measured optical constants of deposited films and two process-consistent palettes, one for electron-beam evaporation and one for magnetron sputtering, with at most two coating materials per stack. Under these rules there are only 200 and 60 admissible layer sequences, and enumerating them with multistart local refinement costs about two minutes on one processor core. Enumeration gave mean reflectances of 0.22\% (evaporation) and 0.51\% (sputtering). A TT-cross optimizer with an exact constraint automaton reached medians of 0.82\% and 1.10\% over 20 runs, because it frequently selected poor material pairs; for sputtering, however, four runs found eight-layer designs (0.39--0.46\%) that multistart local search had missed. For tolerance-aware design at equal computational cost, a local polish of the nominal optimum outperformed TT-cross, dual annealing and CMA-ES. The results identify enumeration of process-legal sequences as the necessary baseline for such methods; code and data are released.
+\end{abstract}
+
+% =====================================================================
+\section*{Introduction}
+
+Numerical synthesis of optical interference coatings is a mature discipline. Refinement methods adjust the thicknesses of a given layer sequence; synthesis methods also decide the sequence. Among the latter, the needle optimization technique\cite{tikhonravov1996needle,sullivan1996needle} and its combination with gradual evolution\cite{tikhonravov2012paradigm} are the working standard in industrial design software. Stochastic global methods, including simulated annealing\cite{chang1990annealing} and genetic algorithms\cite{martin1995genetic}, and more recently machine-learning approaches such as neural surrogates\cite{peurifoy2018nanophotonic,jiang2021review,ghapanvari2026rio}, active learning\cite{hong2022active} and reinforcement learning\cite{jiang2020deepq}, continue to be proposed. For broadband antireflection (AR) coatings, the attainable residual reflectance as a function of bandwidth, index contrast and total thickness has been mapped in detail\cite{dobrowolski1996optimal,tikhonravov2008estimation}.
+
+Tensor-train (TT) methods\cite{oseledets2011tt,oseledets2010ttcross} are a newer entrant. They treat a discretised design space as a high-order tensor and search it by cross interpolation driven by maximum-volume submatrix selection\cite{goreinov2010maxvol}. TTOpt\cite{sozykin2022ttopt} and related methods\cite{chertkov2022optima,batsheva2023protes} have shown that good entries of very large tensors can be found from comparatively few samples. For coatings the approach is attractive because layer materials are discrete and thicknesses can be quantized, so a stack maps naturally onto a quantized TT (QTT)\cite{khoromskij2011quantics}, and because manufacturing rules can be written as exact finite automata inside the tensor.
+
+A difficulty common to optimizer studies in this field, including earlier drafts of the present work, is that the benchmark is not the problem a coating designer faces. Dispersion is modelled with bulk Sellmeier or hand-set Cauchy formulas; four or more materials appear in one stack, sometimes with two high-index or two low-index materials adjacent; and the comparison set omits the simplest competitor that is available when the problem is small. Reported advantages may then reflect the benchmark rather than the method. Tolerance to thickness errors, which is decisive in production\cite{ghapanvari2025sensitivity}, is also often left out.
+
+Here the question is re-examined under conditions a coating engineer would accept. Optical constants are those measured on deposited films; each design is restricted to the materials of one deposition process and to at most two coating materials, with an optional outer \ce{MgF2} layer for evaporation. Two deterministic baselines are added to the usual stochastic ones: exhaustive enumeration of all admissible layer sequences with multistart L-BFGS-B, and a needle-type synthesis. Three questions are asked. Does TT-cross find better nominal designs than these baselines at comparable cost? Does its sample efficiency pay off when every evaluation is expensive, as in tolerance-aware design based on the conditional value-at-risk (CVaR)\cite{rockafellar2000cvar}? And is the merit tensor actually of low rank, which is the premise of the method? The answers are largely no, no, and yes. All three are reported in full because the negative results delimit the regime in which such optimizers can be expected to help.
+
+% =====================================================================
+\section*{Results}
+
+\subsection*{Process-consistent palettes and the size of the design space}
+
+Two palettes were assembled from the refractiveindex.info database\cite{polyanskiy2024rii}, using only data measured on thin films (Fig.~\ref{fig:setup}, Table~\ref{tab:materials}). The evaporation palette (EB) contains \ce{SiO2} and \ce{Ta2O5} deposited by ion-assisted electron-beam evaporation\cite{gao2013sio2,gao2012ta2o5}, electron-beam \ce{Al2O3}, \ce{HfO2} and \ce{TiO2}\cite{franta2015spie,franta2015hfo2}, and electron-beam \ce{MgF2}\cite{franta2017mgf2}. \ce{MgF2} is admitted only as the outermost layer, reflecting its usual role as a low-index top layer and the stress and adhesion problems of burying it under oxides. The sputtering palette (MS) contains \ce{SiO2} and \ce{Nb2O5} characterised by one laboratory with one method\cite{gao2012ta2o5,polyanskiy2024rii}, RF-magnetron \ce{Ta2O5}\cite{cheikh2025ta2o5} and reactively sputtered \ce{HfO2}\cite{bright2012hfo2}; it contains no fluoride.
+
+Each design has four to eight layers with physical thicknesses between 10 and 250~nm on a semi-infinite BK7 substrate, at normal incidence, and uses at most two distinct coating materials, with no two adjacent layers of the same material. Under these rules a layer sequence is fixed by the material pair, the material of layer 1, the number of layers and, for EB, the presence of the \ce{MgF2} cap. This gives 200 admissible sequences for EB and 60 for MS (Methods). Every sequence was thickness-optimised by L-BFGS-B from 16 random starts, and the eight-layer sequences of the three best pairs again from 64 starts. The enumeration cost $1.71\times10^{6}$ (EB) and $5.1\times10^{5}$ (MS) transfer-matrix (TMM) evaluations, or 139~s and 41~s on one processor core.
+
+\begin{table}[t]
+\centering
+\caption{Measured thin-film optical constants used in this study. Refractive index $n$ at 550~nm; $k_{\max}$ is the largest extinction coefficient in 400--800~nm. All data were taken from the refractiveindex.info database\cite{polyanskiy2024rii}.}
+\label{tab:materials}
+\small
+\setlength{\tabcolsep}{4.5pt}\begin{tabular}{llllcc}
+\toprule
+Palette & Material & Deposition & Source & $n$(550 nm) & $k_{\max}$\\
+\midrule
+EB & \ce{SiO2} & ion-assisted e-beam & Gao et al.\cite{gao2013sio2} & 1.479 & $<10^{-5}$\\
+EB & \ce{Al2O3} & e-beam & Franta et al.\cite{franta2015spie} & 1.656 & $<10^{-5}$\\
+EB & \ce{HfO2} & e-beam & Franta et al.\cite{franta2015hfo2} & 2.100 & $4.3\times10^{-4}$\\
+EB & \ce{Ta2O5} & ion-assisted e-beam & Gao et al.\cite{gao2012ta2o5} & 2.157 & $3.3\times10^{-4}$\\
+EB & \ce{TiO2} & e-beam & Franta et al.\cite{franta2015spie} & 2.347 & $7.2\times10^{-4}$\\
+EB & \ce{MgF2} (layer 1 only) & e-beam & Franta et al.\cite{franta2017mgf2} & 1.384 & $<10^{-5}$\\
+MS & \ce{SiO2} & magnetron & Lemarchand\cite{polyanskiy2024rii,gao2012ta2o5} & 1.475 & $<10^{-5}$\\
+MS & \ce{HfO2} & reactive magnetron & Bright et al.\cite{bright2012hfo2} & 2.011 & $<10^{-5}$\\
+MS & \ce{Ta2O5} & RF magnetron & Cheikh et al.\cite{cheikh2025ta2o5} & 2.177 & $<10^{-5}$\\
+MS & \ce{Nb2O5} & magnetron & Lemarchand\cite{polyanskiy2024rii,gao2012ta2o5} & 2.360 & $1.0\times10^{-3}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Best process-legal designs}
+
+The best evaporation design (Fig.~\ref{fig:designs}a,c) is a seven-layer \ce{MgF2}/\ce{Al2O3}/\ce{HfO2} stack, 571~nm thick, with mean reflectance $\Rbar=0.22\%$ and maximum 0.49\% over 400--800~nm. It combines the classical ingredients of a broadband AR coating, a low-index outer layer followed by alternating medium- and high-index layers. The pairs containing \ce{TiO2}, despite its high index, ranked only fifth or worse of ten (Fig.~\ref{fig:nominal}c). We attribute this mainly to the strong dispersion of the evaporated \ce{TiO2} film, whose index falls from 2.57 at 400~nm to 2.26 at 800~nm (Fig.~\ref{fig:setup}b), which a thin design must compensate across a factor-of-two band.
+
+Without a fluoride top layer the sputtering palette is limited by its lowest index ($n\approx1.475$). Enumeration found a five-layer \ce{SiO2}/\ce{Ta2O5} design with $\Rbar=0.51\%$; the best eight-layer design found by any method (Fig.~\ref{fig:designs}b,d) has $\Rbar=0.39\%$ and maximum 0.60\%. That design came from the TT optimizer described next: for this eight-layer sequence, multistart L-BFGS-B from 64 random starts reached only 0.54\%. Among the high-index materials, \ce{Ta2O5} and \ce{Nb2O5} were equivalent in combination with \ce{SiO2}, and all high-/high-index pairs were an order of magnitude worse (Fig.~\ref{fig:nominal}d).
+
+\subsection*{Nominal design: TT-cross against enumeration}
+
+The TT optimizer encodes each layer by one material index and seven binary thickness digits (1.9~nm resolution) and applies the two-material rule exactly through a finite automaton whose largest reachable bond dimension is 25 (EB) and 12 (MS). Each of 20 independent runs had a budget of 40\,000 evaluations, between one thirteenth (MS) and one forty-third (EB) of the enumeration cost, including the final L-BFGS-B polish.
+
+The spread of outcomes was wide (Fig.~\ref{fig:nominal}a,b). For EB the median was $\Rbar=0.82\%$ (interquartile range 0.78--1.69\%) and the best 0.25\%. No run reached the enumerated optimum, and nine of 20 runs settled on the low-contrast \ce{Al2O3}/\ce{SiO2} pair, which yields a smooth, easily found but poor minimum. For MS the median was 1.10\% (0.86--2.07\%); three runs ended on high-/high-index pairs with $\Rbar$ near 10\%, whereas four runs found eight-layer designs with $\Rbar=0.39$--0.46\%, better than both the enumeration and the needle-type result. On the median, TT-cross was 3.7 (EB) and 2.1 (MS) times worse than enumeration. The main weakness is therefore the discrete choice of material pair; for longer stacks, its global search of the thicknesses can occasionally be an asset.
+
+The needle-type baseline (Methods) ran once per material pair. It reached 0.27\% for EB with $2.6\times10^{5}$ evaluations and 0.51\% for MS with $1.6\times10^{5}$: better than the TT median, worse than enumeration for EB and equal to it for MS. For three EB pairs and two MS pairs it terminated with only one or two layers. Our implementation is simpler than commercial needle software and should be read as a lower bound on what the needle method achieves.
+
+\subsection*{Tolerance-aware design at equal computational cost}
+
+When the merit is cheap, sample efficiency matters little: enumeration settles the nominal problem in minutes. The case for sample-efficient optimizers is stronger when every evaluation is expensive. The thicknesses of the best eight-layer sequence of each palette were therefore optimised for $\mathrm{CVaR}_{0.9}$ of the merit under independent Gaussian thickness errors ($\sigma=2$~nm), estimated from 32 error draws with common random numbers, so that one design evaluation costs 32 TMMs. TT-cross, dual annealing (DA) and CMA-ES were each given $3.2\times10^{5}$ TMMs. The practitioner's route, Nelder--Mead started from the nominal optimum, had the same cap. All returned designs were re-scored on an independent sample of 2000 error draws.
+
+The results (Fig.~\ref{fig:cvar}, Table~\ref{tab:cvar}) do not favour any global method. For EB, the nominal optimum itself, without robust optimisation, had an out-of-sample CVaR of $5.39\times10^{-3}$. Nelder--Mead from that design lowered it to $5.09\times10^{-3}$ using $9.6\times10^{4}$ TMMs. The medians of DA ($6.55\times10^{-3}$), CMA-ES ($6.82\times10^{-3}$) and TT-cross ($8.76\times10^{-3}$) were all worse than no robust optimisation at all. For MS, DA ($1.16\times10^{-2}$) came close to Nelder--Mead ($1.10\times10^{-2}$) and improved slightly on the nominal design ($1.22\times10^{-2}$), whereas TT-cross ($1.87\times10^{-2}$) and CMA-ES ($3.85\times10^{-2}$) did not.
+
+Two further observations matter for practice. First, minimising CVaR lowers the tail of the merit distribution at the expense of its centre, and need not raise yield: for MS, the fraction of simulated coatings with $\Rbar<0.5\%$ was 43.5\% for the nominal design and 14.8\% for the Nelder--Mead CVaR design, while the 90th percentile of $\Rbar$ changed little (0.69\% and 0.74\%). The robustness measure has to follow the acceptance specification. Second, in both palettes a design close to the nominal optimum was already close to the CVaR optimum, so a global search that restarts from random designs discards the most useful information available.
+
+\begin{table}[t]
+\centering
+\caption{Tolerance-aware design with $\sigma=2$~nm and an equal budget of $3.2\times10^{5}$ TMM evaluations. $\mathrm{CVaR}_{0.9}$ of the merit and percentiles of the mean reflectance $\Rbar$ are computed on 2000 independent error draws; medians over 5 (EB) and 6 (MS) runs. Nelder--Mead is deterministic.}
+\label{tab:cvar}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Palette & Method & CVaR$_{0.9}$ ($10^{-3}$) & $\Rbar$ p50 (\%) & $\Rbar$ p90 (\%) & $P(\Rbar<0.5\%)$\\
+\midrule
+EB & Nominal optimum, no robust search & 5.39 & 0.27 & 0.33 & 0.998\\
+   & Nelder--Mead from nominal optimum & \textbf{5.09} & 0.29 & 0.36 & 0.998\\
+   & Dual annealing & 6.55 & 0.38 & 0.45 & 0.969\\
+   & CMA-ES & 6.82 & 0.45 & 0.53 & 0.814\\
+   & TT-cross & 8.76 & 0.46 & 0.55 & 0.750\\
+\midrule
+MS & Nominal optimum, no robust search & 12.15 & 0.52 & 0.69 & 0.435\\
+   & Nelder--Mead from nominal optimum & \textbf{10.96} & 0.58 & 0.74 & 0.148\\
+   & Dual annealing & 11.63 & 0.68 & 0.84 & 0.000\\
+   & TT-cross & 18.67 & 1.05 & 1.29 & 0.000\\
+   & CMA-ES & 38.49 & 2.70 & 2.92 & 0.000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Exact constraints versus penalties}
+
+A frequently cited advantage of tensor methods is that manufacturing rules can be imposed exactly. This was tested on the EB palette with the no-repeat rule and a total-thickness budget of 450~nm, comparing the exact automaton with the same optimizer driven by a quadratic penalty at three weights and with an unconstrained run (Fig.~\ref{fig:constraints}). The automaton returned feasible designs in 20 of 20 runs with median merit $6.9\times10^{-3}$. The penalty returned feasible designs in 18--19 of 20 runs, with median merit $7.2\times10^{-3}$ at the smallest weight and progressively worse at larger weights; the unconstrained run was feasible in 4 of 20. The exact constraint is a genuine but modest convenience: it removes one hyper-parameter and the occasional infeasible result.
+
+\subsection*{The merit tensor is compressible}
+
+The premise of TT optimisation is that the merit tensor has low TT rank. This was tested directly by enumerating the full tensor for four layers with four thickness levels per layer (331\,776 entries for EB and 65\,536 for MS), after the monotone transform used by the optimizer, and computing the effective rank of every QTT unfolding. The largest ranks were 19 (EB) and 17 (MS). With the same entries randomly permuted, which destroys all structure while keeping the value distribution, the ranks rose to 524 and 230, against theoretical maxima of 576 and 256 (Fig.~\ref{fig:rank}). The structure is therefore real, but it is largely what one expects from a function that varies smoothly with each thickness. Low rank makes the tensor easy to approximate; it does not make its minimum easy to find, as the optimisation results show.
+
+% =====================================================================
+\section*{Discussion}
+
+Once dispersion is taken from measured films and a stack is limited to the materials of one process, broadband AR design at the scale of eight layers is a small discrete problem wrapped around a continuous one. The discrete part (which pair, which order, how many layers) has tens to a few hundred members. Enumerating it is exhaustive, deterministic and inexpensive, and it answers the question that stochastic methods handled worst in this study: which materials to use. Any optimizer proposed for this class of problem has to be compared with that baseline, not only with genetic algorithms or particle swarms.
+
+The continuous part is less uniform. For most sequences, multistart gradient-based search was adequate, but for the eight-layer \ce{SiO2}/\ce{Ta2O5} sputtering stack, 64 random starts of L-BFGS-B fell 40\% short of the best design, which was found by four of 20 TT runs. Thickness landscapes of longer stacks with low index contrast can therefore be rugged enough to justify a global thickness search, and this is where a quantized tensor search, or needle synthesis with gradual evolution\cite{tikhonravov2012paradigm}, has a role. It is not, however, a reason to let a black-box method also choose the materials, where TT-cross was least reliable.
+
+Sample efficiency did not rescue the method when evaluations were made 32 times more expensive. In that regime the decisive information was again local: the nominal optimum lay close to the tolerance-aware optimum, and a derivative-free polish from it outperformed every method that restarted from random designs. This is consistent with treating tolerance as a local property of a design, set by the sensitivities of its spectrum to the layer thicknesses, as in tolerance analyses of single-layer coatings\cite{ghapanvari2025sensitivity}.
+
+Three conditions would have to hold together for a method like TT-cross to be the tool of choice: a discrete space too large to enumerate (many materials per process, graded or mixed layers, or many more layers), a merit so expensive that multistart local search is unaffordable (rigorous electromagnetic simulation of nanostructured layers, or process simulation including monitoring errors), and no good nominal starting point. None of these holds for the conventional broadband AR problem studied here. They were not tested, and no claim is made that TT methods succeed in that regime.
+
+The study has limitations. Only normal incidence and one spectral band were considered, and only designs of up to eight layers; the relation between residual reflectance, total thickness, bandwidth and index contrast that governs thicker AR designs\cite{dobrowolski1996optimal,tikhonravov2008estimation} was not explored. The needle-type baseline is a simplified implementation. The CVaR study assumes independent Gaussian thickness errors, whereas real process errors are correlated and depend on the monitoring strategy, and it used five and six runs per palette. Optical constants of films vary between coating plants, so the ranking of material pairs, rather than the specific designs, is the transferable result.
+
+For studies that propose new optimizers for coating design, three minimum requirements are suggested, each of which changed the conclusions of the present work during its preparation: optical constants of films from a stated deposition process; material sets that a single deposition run can produce; and enumeration with local refinement, or needle synthesis, as the reference, with the cost of every method counted in TMM evaluations, including the inner Monte-Carlo samples of any robust merit.
+
+% =====================================================================
+\section*{Methods}
+
+\subsection*{Optical model}
+A stack of $N$ homogeneous, isotropic layers with complex refractive indices $\tilde n_j(\lambda)=n_j(\lambda)-\mathrm{i}k_j(\lambda)$ and physical thicknesses $d_j$ lies between an incident medium (air, $\tilde n_0=1$) and a semi-infinite substrate $\tilde n_s(\lambda)$; layer 1 faces the incident medium. With the angle of incidence $\theta_0$ and Snell's law $\tilde n_j\sin\theta_j=\tilde n_0\sin\theta_0$, the tilted optical admittances in units of the free-space admittance are $\eta_j=\tilde n_j\cos\theta_j$ for s-polarisation and $\eta_j=\tilde n_j/\cos\theta_j$ for p-polarisation, and the phase thickness of layer $j$ is $\delta_j=2\pi\tilde n_j d_j\cos\theta_j/\lambda$, with the branch of $\cos\theta_j$ chosen such that $\operatorname{Re}\cos\theta_j\ge0$. The characteristic-matrix formalism\cite{macleod2018} then gives
+\begin{equation}
+\begin{pmatrix}B\\ C\end{pmatrix}=\left\{\prod_{j=1}^{N}\begin{pmatrix}\cos\delta_j & \mathrm{i}\sin\delta_j/\eta_j\\ \mathrm{i}\eta_j\sin\delta_j & \cos\delta_j\end{pmatrix}\right\}\begin{pmatrix}1\\ \eta_s\end{pmatrix},\qquad
+R=\left|\frac{\eta_0B-C}{\eta_0B+C}\right|^2,
+\label{eq:tmm}
+\end{equation}
+with the product ordered from layer 1 to layer $N$. All calculations in this work are at normal incidence, $\theta_0=0$, where the two polarisations coincide; the reported reflectance is their average. The substrate is semi-infinite, so the reflectance refers to one coated surface, the usual specification for AR coatings; the back surface is excluded. The implementation evaluates Eq.~(\ref{eq:tmm}) for batches of designs in vectorised form. It reproduces the analytical quarter-wave result $R=[(n_s-n_1^2)/(n_s+n_1^2)]^2$ for $n_1=1.38$ on $n_s=1.52$ to within $10^{-16}$ and satisfies $R+T=1$ to machine precision for lossless stacks.
+
+\subsection*{Optical constants}
+Tabulated $n(\lambda)$ and $k(\lambda)$ of the films in Table~\ref{tab:materials} were interpolated linearly in wavelength. The refractive index of the BK7 substrate was taken from the Schott Sellmeier formula with $k=0$. The source files are redistributed unchanged with the code.
+
+\subsection*{Figure of merit}
+Reflectance was evaluated at $W=41$ wavelengths $\lambda_i$ uniformly spaced from 400 to 800~nm. The nominal merit is the root-mean-square reflectance,
+\begin{equation}
+F(\mathbf m,\mathbf d)=\left(\frac{1}{W}\sum_{i=1}^{W}R(\lambda_i;\mathbf m,\mathbf d)^2\right)^{1/2},
+\label{eq:merit}
+\end{equation}
+where $\mathbf m=(m_1,\dots,m_N)$ lists the layer materials and $\mathbf d=(d_1,\dots,d_N)$ the thicknesses. Designs are reported by their mean reflectance $\Rbar=W^{-1}\sum_iR(\lambda_i)$ and maximum reflectance $R_{\max}$ over the same grid.
+
+\subsection*{Design space and process rules}
+Let $\mathcal M$ be the $K$ coating materials of a palette and $c\in\mathcal M$ an optional cap material (\ce{MgF2} in EB, none in MS). A design is admissible if (i) $4\le N\le8$; (ii) $10\le d_j\le250$~nm for all $j$; (iii) $m_j\neq m_{j+1}$ for all $j$; (iv) $c$ appears, if at all, only as $m_1$; and (v) $|\{m_j:m_j\neq c\}|\le2$. Rules (iii) and (v) imply that below the optional cap the stack alternates between two materials $a$ and $b$. The number of admissible sequences is therefore
+\begin{equation}
+S=\binom{K'}{2}\times 2\times5\times(1+\mathbb 1_{c}),
+\end{equation}
+with $K'$ the number of non-cap materials, 2 choices of the first material, 5 layer counts, and a factor 2 when a cap exists; this gives $S=10\times2\times5\times2=200$ for EB and $S=6\times2\times5=60$ for MS.
+
+\subsection*{Exhaustive enumeration}
+For every admissible sequence, $F$ was minimised over $\mathbf d$ by L-BFGS-B\cite{byrd1995lbfgsb} within the bounds of rule (ii), from 16 starting vectors drawn uniformly from $[10,180]$~nm and with at most 150 iterations. Gradients were obtained by central differences with a step of 0.05~nm, with all $2N+1$ designs of one gradient evaluated in a single batched call and counted as $2N+1$ TMM evaluations. The eight-layer sequences of the three best material pairs were re-optimised from 64 starts with at most 200 iterations. The best design over all sequences and starts is the enumeration result.
+
+\subsection*{Needle-type synthesis}
+The implementation follows the published needle procedure\cite{tikhonravov1996needle,sullivan1996needle}. For a current design with merit $F$, the effect of inserting a thin layer (needle) of material $m$ at depth $z$ is measured by the needle function
+\begin{equation}
+P(z,m)=\frac{F(\mathbf m\oplus_z m,\ \mathbf d\oplus_z\Delta)-F(\mathbf m,\mathbf d)}{\Delta},
+\end{equation}
+approximated here with a finite needle thickness $\Delta=1$~nm. $P$ was evaluated for every admissible material at every 2~nm inside every layer and at every interface and boundary, in a single batched call. If $\min P<0$, the corresponding needle was inserted and all thicknesses were refined by L-BFGS-B; layers thinner than 1~nm were removed and adjacent layers of equal material merged. If $\min P\ge0$ the design is needle-optimal; a 15~nm layer was then inserted at the best position and refinement repeated, a simple form of gradual evolution\cite{tikhonravov2012paradigm}, up to six times without improvement. Runs started from single low-index layers of 150, 250, 350 and 450~nm and shared a budget of 40\,000 evaluations per material pair. Designs with more than eight layers, or with layers thinner than 10~nm, were brought into the admissible set by removing thin layers and re-refining within the bounds before being recorded.
+
+\subsection*{Quantized tensor-train representation}
+Each thickness is quantized with $B$ bits, $d_j=d_{\min}+(d_{\max}-d_{\min})\sum_{b=1}^{B}t_{j,b}2^{b-1}/(2^B-1)$ with $t_{j,b}\in\{0,1\}$, giving a resolution of $(d_{\max}-d_{\min})/(2^B-1)$, i.e. 1.89~nm for $B=7$ and 3.81~nm for $B=6$. The design is the multi-index $(m_1,t_{1,1},\dots,t_{1,B},m_2,\dots,t_{N,B})$ of a tensor of order $D=N(B+1)$ with mode sizes $K$ and 2, which is 64 for $N=8$ and $B=7$. A TT (matrix-product) representation of a tensor $\mathcal Y$ is\cite{oseledets2011tt}
+\begin{equation}
+\mathcal Y(i_1,\dots,i_D)\approx G_1(i_1)\,G_2(i_2)\cdots G_D(i_D),
+\end{equation}
+with $G_s(i_s)$ matrices of size $r_{s-1}\times r_s$ and $r_0=r_D=1$; the $r_s$ are the TT ranks.
+
+\subsection*{Tensor-train cross optimisation}
+The optimizer is a TTOpt-type cross\cite{sozykin2022ttopt,oseledets2010ttcross}. It keeps left index sets $I_{<s}$ and right index sets $I_{>s}$ of size $r=4$ for every core. At core $s$ it evaluates the fibre $\{(\alpha,i_s,\beta):\alpha\in I_{<s},i_s,\beta\in I_{>s}\}$, applies the monotone transform
+\begin{equation}
+\Phi(y)=\exp\!\left(-\frac{y-y_{\min}}{\tau\,(\operatorname{median}(y)-y_{\min})}\right)
+\end{equation}
+over the fibre, reshapes the result into a matrix, orthogonalises it by QR and chooses the next index set by the maximum-volume rule\cite{goreinov2010maxvol}. $\Phi$ turns approximation of the tensor into resolution of its low-merit region; the temperature $\tau$ decreases geometrically from 1.5 to 0.1 over up to 60 forward--backward sweeps. Every evaluated design is cached, and the best entry ever evaluated is returned. When the index sets stopped changing before the budget was spent, so that every fibre came from the cache, the cross was restarted with a new random seed. The returned design was refined by L-BFGS-B, whose evaluations count against the budget. Rank 4 or 8, 14 or 60 sweeps, quarter-wave seeding, interleaved local polishing and an initial $\tau$ of 1.5 or 4 were screened on four EB runs; none changed the median materially, and the setting with the best median was used throughout.
+
+\subsection*{Exact constraint automaton}
+Rules (iii)--(v) were imposed through a deterministic finite automaton that reads the material modes of the multi-index and ignores the thickness bits. Its state is $q=(\ell,A)$, with $\ell$ the material of the previous layer ($\ell=\varnothing$ before layer 1) and $A\subseteq\mathcal M\setminus\{c\}$ the set of non-cap materials used so far. On reading material $m$ for layer $j$, the transition is undefined (the prefix is infeasible) if $m=\ell$, or if $m=c$ and $j\neq1$, or if $|A\cup\{m\}|>2$ for $m\neq c$; otherwise it moves to $(m,A)$ if $m=c$ and to $(m,A\cup\{m\})$ if not. A backward pass marks the states from which an accepting completion exists at every mode. During the cross only indices that lead to such states are proposed, so every evaluated design is admissible. The number of states reachable at a bond bounds the rank needed to represent the feasibility indicator exactly; its maximum is 25 for EB and 12 for MS. The total-thickness constraint of the penalty experiment was represented in the same way, with the running sum of quantized thicknesses added to the state.
+
+\subsection*{Tolerance model and CVaR}
+Fabrication errors were modelled as $\mathbf d+\boldsymbol\epsilon$ with $\boldsymbol\epsilon\sim\mathcal N(\mathbf 0,\sigma^2\mathbf I)$, $\sigma=2$~nm, truncated at zero thickness. For the merit $F$ of a perturbed design, $\mathrm{CVaR}_\alpha$ is the expected value of $F$ over the worst $(1-\alpha)$ fraction of outcomes\cite{rockafellar2000cvar}, here with $\alpha=0.9$. During search it was estimated by sample average approximation with a fixed set of $n=32$ error vectors (common random numbers), as the mean of the $\lceil(1-\alpha)n\rceil=4$ largest values, so that each design evaluation costs 32 TMMs. Returned designs were re-evaluated on an independent set of 2000 error vectors (mean of the 200 largest values), from which the percentiles of $\Rbar$ and the fraction of coatings with $\Rbar<0.5\%$ were also computed. The layer sequence was fixed to the best eight-layer nominal design of each palette.
+
+\subsection*{Baseline optimizers for the CVaR study}
+All methods searched $\mathbf d\in[10,250]^8$~nm under a common cap of $3.2\times10^{5}$ TMM evaluations, counted in the same way for every method. TT-cross used one material mode and the settings above without final refinement. Dual annealing\cite{xiang1997da} was run with SciPy defaults. CMA-ES\cite{hansen2016cma} (pycma) used $\sigma_0=20$~nm, uniform random starts in $[10,200]$~nm and IPOP restarts. Nelder--Mead\cite{nelder1965} started from the nominal optimum and was restarted with a 5~nm simplex around its current best point until it converged. Stochastic methods were run with 5 (EB) or 6 (MS) different seeds.
+
+\subsection*{Constraint experiment}
+EB palette, six thickness bits, 8000 evaluations per run, no final refinement, 20 runs per arm. The penalty arm minimised $F+\mu\,[(\max(0,\textstyle\sum_jd_j-450)/450)^2+n_{\mathrm{rep}}/(N-1)]$, with $n_{\mathrm{rep}}$ the number of adjacent equal materials and $\mu\in\{0.1,1,10\}$. Reported merits exclude the penalty.
+
+\subsection*{Rank analysis}
+For four-layer designs with two thickness bits per layer the full tensor $\mathcal Y$ was enumerated on 21 wavelengths and transformed with $\Phi$ at $\tau=1$. For every cut position $s$ the unfolding $Y^{(s)}$, of size $\prod_{l\le s}n_l\times\prod_{l>s}n_l$, was decomposed by singular value decomposition, and its effective rank was defined as the number of singular values larger than $10^{-2}$ times the largest. The control permutes all entries of $\mathcal Y$ with a fixed random seed.
+
+\subsection*{Statistics, software and hardware}
+Stochastic methods are summarised by the median and interquartile range over independent runs with different random seeds; no hypothesis tests were performed. All computations used Python 3.12.3 with NumPy 2.4.4, SciPy 1.17.1 (L-BFGS-B, dual annealing, Nelder--Mead) and pycma 4.5.0, on a single core of a Linux (Ubuntu 24.04) virtual machine. Figures were produced with Matplotlib 3.10.8.
+
+\subsection*{Use of large language models}
+Claude (Anthropic), a large language model, was used in September 2026 to write and debug parts of the analysis code, to run the benchmark scripts, to prepare the figures and to draft and edit the manuscript text. The author designed the study, checked the code, the numerical results and every reference against the original sources, and takes full responsibility for the content of the article.
+
+% =====================================================================
+\section*{Data availability}
+All raw results (JSON files for every run), the film optical-constant files and the scripts that generate every number, table and figure of this article are available at \url{https://github.com/Erfan1379-hub/tt-coating-benchmark}. The film data originate from the refractiveindex.info database\cite{polyanskiy2024rii} (CC0 licence).
+
+\section*{Code availability}
+The \texttt{ttcoat} Python package, including the transfer-matrix solver, the enumeration, needle-type, TT-cross and constraint-automaton implementations, is available at the repository given above.
+
+\section*{Acknowledgements}
+The author thanks Dr.\ Mostafa Salahshoor (Iran University of Science and Technology) for discussions. This research received no specific grant from any funding agency.
+
+\section*{Author contributions}
+E.G. conceived and designed the study, developed the software, performed the computations, analysed the results and wrote the manuscript.
+
+\section*{Competing interests}
+The author declares no competing interests.
+
+% =====================================================================
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{1pt}
+
+\bibitem{tikhonravov1996needle}
+Tikhonravov, A.~V., Trubetskov, M.~K. \& DeBell, G.~W. Application of the needle optimization technique to the design of optical coatings. \emph{Appl. Opt.} \textbf{35}, 5493--5508 (1996).
+
+\bibitem{sullivan1996needle}
+Sullivan, B.~T. \& Dobrowolski, J.~A. Implementation of a numerical needle method for thin-film design. \emph{Appl. Opt.} \textbf{35}, 5484--5492 (1996).
+
+\bibitem{tikhonravov2012paradigm}
+Tikhonravov, A.~V. \& Trubetskov, M.~K. Modern design tools and a new paradigm in optical coating design. \emph{Appl. Opt.} \textbf{51}, 7319--7332 (2012).
+
+\bibitem{chang1990annealing}
+Chang, C., Lee, Y. \& Wu, S. Optimization of a thin-film multilayer design by use of the generalized simulated-annealing method. \emph{Opt. Lett.} \textbf{15}, 595--597 (1990).
+
+\bibitem{martin1995genetic}
+Martin, S., Rivory, J. \& Schoenauer, M. Synthesis of optical multilayer systems using genetic algorithms. \emph{Appl. Opt.} \textbf{34}, 2247--2254 (1995).
+
+\bibitem{peurifoy2018nanophotonic}
+Peurifoy, J. \emph{et al.} Nanophotonic particle simulation and inverse design using artificial neural networks. \emph{Sci. Adv.} \textbf{4}, eaar4206 (2018).
+
+\bibitem{jiang2021review}
+Jiang, J., Chen, M. \& Fan, J.~A. Deep neural networks for the evaluation and design of photonic devices. \emph{Nat. Rev. Mater.} \textbf{6}, 679--700 (2021).
+
+\bibitem{ghapanvari2026rio}
+Ghapanvari, E., Salahshoor, M. \& Mohammadi, M.~R. Application-aware deep learning for optical design: enhancing transmittance prediction with a domain-specific loss function. \emph{Results Opt.} \textbf{24}, 101127 (2026).
+
+\bibitem{hong2022active}
+Hong, Y. \& Nicholls, D.~P. Data-driven design of thin-film optical systems using deep active learning. \emph{Opt. Express} \textbf{30}, 22901--22910 (2022).
+
+\bibitem{jiang2020deepq}
+Jiang, A., Osamu, Y. \& Chen, L. Multilayer optical thin film design with deep Q learning. \emph{Sci. Rep.} \textbf{10}, 12780 (2020).
+
+\bibitem{dobrowolski1996optimal}
+Dobrowolski, J.~A., Tikhonravov, A.~V., Trubetskov, M.~K., Sullivan, B.~T. \& Verly, P.~G. Optimal single-band normal-incidence antireflection coatings. \emph{Appl. Opt.} \textbf{35}, 644--658 (1996).
+
+\bibitem{tikhonravov2008estimation}
+Tikhonravov, A.~V., Trubetskov, M.~K., Amotchkina, T.~V. \& Dobrowolski, J.~A. Estimation of the average residual reflectance of broadband antireflection coatings. \emph{Appl. Opt.} \textbf{47}, C124--C130 (2008).
+
+\bibitem{oseledets2011tt}
+Oseledets, I.~V. Tensor-train decomposition. \emph{SIAM J. Sci. Comput.} \textbf{33}, 2295--2317 (2011).
+
+\bibitem{oseledets2010ttcross}
+Oseledets, I.~V. \& Tyrtyshnikov, E.~E. TT-cross approximation for multidimensional arrays. \emph{Linear Algebra Appl.} \textbf{432}, 70--88 (2010).
+
+\bibitem{goreinov2010maxvol}
+Goreinov, S.~A. \emph{et al.} How to find a good submatrix. In \emph{Matrix Methods: Theory, Algorithms and Applications} 247--256 (World Scientific, 2010).
+
+\bibitem{sozykin2022ttopt}
+Sozykin, K. \emph{et al.} TTOpt: a maximum volume quantized tensor train-based optimization and its application to reinforcement learning. In \emph{Advances in Neural Information Processing Systems} \textbf{35}, 26052--26065 (2022).
+
+\bibitem{chertkov2022optima}
+Chertkov, A., Ryzhakov, G., Novikov, G. \& Oseledets, I. Optimization of functions given in the tensor train format. Preprint at \url{https://arxiv.org/abs/2209.14808} (2022).
+
+\bibitem{batsheva2023protes}
+Batsheva, A., Chertkov, A., Ryzhakov, G. \& Oseledets, I. PROTES: probabilistic optimization with tensor sampling. Preprint at \url{https://arxiv.org/abs/2301.12162} (2023).
+
+\bibitem{khoromskij2011quantics}
+Khoromskij, B.~N. $O(d\log N)$-quantics approximation of $N$-$d$ tensors in high-dimensional numerical modeling. \emph{Constr. Approx.} \textbf{34}, 257--280 (2011).
+
+\bibitem{ghapanvari2025sensitivity}
+Ghapanvari, E. \& Salahshoor, M. Sensitivity and tolerance analysis of single-layer MgF$_2$ and SiO$_2$ anti-reflection coatings. \emph{Sci. Rep.} \textbf{15}, 45126 (2025).
+
+\bibitem{rockafellar2000cvar}
+Rockafellar, R.~T. \& Uryasev, S. Optimization of conditional value-at-risk. \emph{J. Risk} \textbf{2}, 21--41 (2000).
+
+\bibitem{polyanskiy2024rii}
+Polyanskiy, M.~N. Refractiveindex.info database of optical constants. \emph{Sci. Data} \textbf{11}, 94 (2024).
+
+\bibitem{gao2013sio2}
+Gao, L., Lemarchand, F. \& Lequime, M. Refractive index determination of SiO$_2$ layer in the UV/Vis/NIR range: spectrophotometric reverse engineering on single and bi-layer designs. \emph{J. Eur. Opt. Soc. Rapid Publ.} \textbf{8}, 13010 (2013).
+
+\bibitem{gao2012ta2o5}
+Gao, L., Lemarchand, F. \& Lequime, M. Exploitation of multiple incidences spectrometric measurements for thin film reverse engineering. \emph{Opt. Express} \textbf{20}, 15734--15751 (2012).
+
+\bibitem{franta2015spie}
+Franta, D., Ne\v{c}as, D., Ohl\'{i}dal, I. \& Giglia, A. Dispersion model for optical thin films applicable in wide spectral range. \emph{Proc. SPIE} \textbf{9628}, 96281U (2015).
+
+\bibitem{franta2015hfo2}
+Franta, D., Ne\v{c}as, D. \& Ohl\'{i}dal, I. Universal dispersion model for characterization of optical thin films over wide spectral range: application to hafnia. \emph{Appl. Opt.} \textbf{54}, 9108--9119 (2015).
+
+\bibitem{franta2017mgf2}
+Franta, D., Ne\v{c}as, D., Giglia, A., Franta, P. \& Ohl\'{i}dal, I. Universal dispersion model for characterization of optical thin films over wide spectral range: application to magnesium fluoride. \emph{Appl. Surf. Sci.} \textbf{421}, 424--429 (2017).
+
+\bibitem{cheikh2025ta2o5}
+Cheikh, A. \emph{et al.} Tailoring the structural and optical properties of Ta$_2$O$_5$ thin films via radio frequency magnetron sputtering for high-refractive index transparent materials. \emph{J. Alloys Compd.} \textbf{1040}, 183273 (2025).
+
+\bibitem{bright2012hfo2}
+Bright, T.~J., Watjen, J.~I., Zhang, Z.~M., Muratore, C. \& Voevodin, A.~A. Optical properties of HfO$_2$ thin films deposited by magnetron sputtering: from the visible to the far-infrared. \emph{Thin Solid Films} \textbf{520}, 6793--6802 (2012).
+
+\bibitem{macleod2018}
+Macleod, H.~A. \emph{Thin-Film Optical Filters} 5th edn (CRC Press, 2018).
+
+\bibitem{byrd1995lbfgsb}
+Byrd, R.~H., Lu, P., Nocedal, J. \& Zhu, C. A limited memory algorithm for bound constrained optimization. \emph{SIAM J. Sci. Comput.} \textbf{16}, 1190--1208 (1995).
+
+\bibitem{xiang1997da}
+Xiang, Y., Sun, D.~Y., Fan, W. \& Gong, X.~G. Generalized simulated annealing algorithm and its application to the Thomson model. \emph{Phys. Lett. A} \textbf{233}, 216--220 (1997).
+
+\bibitem{hansen2016cma}
+Hansen, N. The CMA evolution strategy: a tutorial. Preprint at \url{https://arxiv.org/abs/1604.00772} (2016).
+
+\bibitem{nelder1965}
+Nelder, J.~A. \& Mead, R. A simplex method for function minimization. \emph{Comput. J.} \textbf{7}, 308--313 (1965).
+
+\end{thebibliography}
+
+% =====================================================================
+\clearpage
+\section*{Figure legends}
+
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{Fig1.pdf}
+\caption{\textbf{Benchmark set-up and measured optical constants.} \textbf{a}, Problem definition and methods compared; the stack shown is the best evaporation design (schematic, not to scale). \textbf{b}, Refractive indices of the films of the evaporation palette (EB). \textbf{c}, Refractive indices of the films of the sputtering palette (MS). Dashed, BK7 substrate. Extinction coefficients are included in all calculations; they are below $1.1\times10^{-3}$ throughout the band (Table~\ref{tab:materials}).}
+\label{fig:setup}
+\end{figure}
+
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{Fig2.pdf}
+\caption{\textbf{Best process-legal designs.} \textbf{a},\textbf{b}, Nominal reflectance (black) and the 25--75\% and 5--95\% ranges over 2000 draws of independent Gaussian thickness errors with $\sigma=2$~nm, for the best evaporation (\textbf{a}) and sputtering (\textbf{b}) designs. \textbf{c},\textbf{d}, Refractive-index profiles at 550~nm of the same designs against physical depth from the air side; layer materials are labelled and the hatched region is the substrate.}
+\label{fig:designs}
+\end{figure}
+
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{Fig3.pdf}
+\caption{\textbf{Nominal design: TT-cross against deterministic baselines.} \textbf{a},\textbf{b}, Mean reflectance of the designs returned by 20 TT-cross runs with $4\times10^{4}$ TMM evaluations each (dots; line, median; box, interquartile range), compared with exhaustive enumeration with multistart L-BFGS-B (dashed) and needle-type synthesis over all material pairs (dotted); the cost of each baseline is given in the legend. In \textbf{b}, four TT runs lie below both baselines because they found better eight-layer thickness solutions than multistart local search. \textbf{c},\textbf{d}, Best RMS reflectance reached by enumeration for every admissible material pair, for EB (\textbf{c}, with the optional \ce{MgF2} cap) and MS (\textbf{d}).}
+\label{fig:nominal}
+\end{figure}
+
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{Fig4.pdf}
+\caption{\textbf{Tolerance-aware design at equal computational cost.} \textbf{a},\textbf{b}, Best CVaR$_{0.9}$ found so far on the 32-draw search sample against the number of TMM evaluations (one design evaluation costs 32 TMMs); lines, median over runs; shaded bands, interquartile range. \textbf{c},\textbf{d}, CVaR$_{0.9}$ of the returned designs on an independent sample of 2000 error draws; bars, medians. Dashed, nominal optimum without robust optimisation. \textbf{a},\textbf{c}, evaporation palette, 5 runs; \textbf{b},\textbf{d}, sputtering palette, 6 runs.}
+\label{fig:cvar}
+\end{figure}
+
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{Fig5.pdf}
+\caption{\textbf{Exact constraint versus penalty.} Evaporation palette with the no-repeat rule and a total thickness of at most 450~nm; 20 runs per arm with $8\times10^{3}$ evaluations each. \textbf{a}, Number of runs that returned a feasible design. \textbf{b}, Merit of every returned design (filled, feasible; open, infeasible); bars, medians. The penalty weight is $\mu$.}
+\label{fig:constraints}
+\end{figure}
+
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{Fig6.pdf}
+\caption{\textbf{Effective QTT ranks of the merit tensor.} Four-layer designs with four thickness levels per layer and measured film data, for the evaporation (\textbf{a}) and sputtering (\textbf{b}) palettes. Circles, transformed merit tensor; squares, the same entries randomly permuted; dotted, the largest rank possible at each unfolding.}
+\label{fig:rank}
+\end{figure}
+
+\end{document}

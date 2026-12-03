@@ -1,0 +1,14 @@
+/usr/local/lib/python3.12/dist-packages/numpy/_core/numeric.py:994: RuntimeWarning: overflow encountered in multiply
+  return multiply(a.ravel()[:, newaxis], b.ravel()[newaxis, :], out)
+/usr/local/lib/python3.12/dist-packages/numpy/_core/numeric.py:994: RuntimeWarning: invalid value encountered in multiply
+  return multiply(a.ravel()[:, newaxis], b.ravel()[newaxis, :], out)
+/home/claude/work/tt-coating/tools/../ttcoat/maxvol.py:51: RuntimeWarning: invalid value encountered in divide
+  B -= np.outer(bj, B[i] - np.eye(r)[j]) / B[i, j]
+/usr/local/lib/python3.12/dist-packages/numpy/linalg/_linalg.py:2261: RuntimeWarning: overflow encountered in divide
+  s = divide(1, s, where=large, out=s)
+[pen EB] tensor: feas=1.00 median=0.00692
+[pen EB] penalty mu=0.1: feas=0.90 median=0.00717
+[pen EB] penalty mu=1: feas=0.95 median=0.00911
+[pen EB] penalty mu=10: feas=0.95 median=0.01248
+[pen EB] unconstrained: feas=0.20 median=0.00807
+wrote /home/claude/work/tt-coating/tools/../results/pen_EB.json

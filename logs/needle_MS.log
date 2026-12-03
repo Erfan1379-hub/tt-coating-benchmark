@@ -1,0 +1,7 @@
+[needle MS] ['SiO2-MS', 'HfO2-MS']: merit=0.00741 R=0.719% N=5 calls=33300
+[needle MS] ['SiO2-MS', 'Ta2O5-MS']: merit=0.00575 R=0.512% N=5 calls=31704
+[needle MS] ['SiO2-MS', 'Nb2O5-MS']: merit=0.00754 R=0.622% N=5 calls=33180
+[needle MS] ['HfO2-MS', 'Ta2O5-MS']: merit=0.05237 R=5.209% N=1 calls=15411
+[needle MS] ['HfO2-MS', 'Nb2O5-MS']: merit=0.05237 R=5.209% N=1 calls=27418
+[needle MS] ['Ta2O5-MS', 'Nb2O5-MS']: merit=0.11830 R=10.729% N=5 calls=16883
+wrote /home/claude/work/tt-coating/tools/../results/needle_MS.json

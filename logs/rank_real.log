@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/claude/work/tt-coating/tools/rank_real.py", line 11, in <module>
+    r = rank_study(p, bits=3, n_layers=4, eps=1e-2)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/work/tt-coating/tools/../ttcoat/experiments.py", line 203, in rank_study
+    Y = full_merit_tensor(problem, enc, transform=transform, tau=tau)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/work/tt-coating/tools/../ttcoat/entanglement.py", line 33, in full_merit_tensor
+    raise MemoryError(f"{total:.3g} entries is too many to enumerate")
+MemoryError: 5.31e+06 entries is too many to enumerate

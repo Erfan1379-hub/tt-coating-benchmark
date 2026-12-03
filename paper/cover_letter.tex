@@ -1,0 +1,32 @@
+\documentclass[11pt,a4paper]{letter}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[version=4]{mhchem}
+\usepackage[hidelinks]{hyperref}
+\signature{Erfan Ghapanvari\\School of Physics, Iran University of Science and Technology\\Tehran 1684613114, Iran\\\texttt{erfan\_ghapanvari@physics.iust.ac.ir}}
+\address{Erfan Ghapanvari\\School of Physics\\Iran University of Science and Technology\\Tehran 1684613114, Iran}
+\date{30 September 2026}
+\begin{document}
+\begin{letter}{The Editors\\\emph{Scientific Reports}}
+\opening{Dear Editors,}
+
+I submit the manuscript \emph{``Benchmarking tensor-train cross and other global optimizers against exhaustive enumeration for process-constrained antireflection coating design''} for consideration as an Article in \emph{Scientific Reports}.
+
+New global optimizers for optical coating design are published regularly, most recently methods based on tensor-train (TT) cross interpolation. They are usually tested on idealised benchmarks: bulk or hand-fitted dispersion formulas, stacks that combine four or more materials, and comparisons that omit the simplest competitor. This study asks whether such methods help on a problem that a coating engineer would recognise. It uses measured optical constants of deposited films, two process-consistent material palettes (electron-beam evaporation and magnetron sputtering) and the rule that a stack contains at most two coating materials. The main findings are:
+\begin{itemize}
+\item Under these rules the number of admissible layer sequences is small (200 and 60), and exhaustive enumeration with multistart local refinement costs about two minutes on one processor core. It gave the best evaporation design ($\bar R=0.22\%$ over 400--800~nm, \ce{MgF2}/\ce{Al2O3}/\ce{HfO2}).
+\item A TT-cross optimizer with an exact constraint automaton was 2--4 times worse than enumeration on the median of 20 runs, mainly because it chose poor material pairs; for the sputtering palette, however, four runs found eight-layer designs that multistart local search had missed.
+\item For tolerance-aware (CVaR) design at equal computational cost, a local polish of the nominal optimum outperformed TT-cross, dual annealing and CMA-ES.
+\item The merit tensor is strongly compressible (effective QTT rank below 20, against more than 200 for a permuted control), but low rank did not translate into easy optimisation.
+\end{itemize}
+
+I believe the work suits \emph{Scientific Reports} because its value lies in a technically careful, fully reproducible comparison rather than in a claim of superiority. It gives a clear, partly negative answer that is useful to the growing community applying machine-learning and tensor methods to thin-film design, and it proposes minimum benchmark requirements for future optimizer studies. All raw results, the film data and the code that produces every number and figure are publicly released.
+
+I confirm that this manuscript is original, has not been published previously and is not under consideration by another journal. I am the sole author and declare no competing interests. The use of a large language model during the work is disclosed in the Methods section, in line with the journal's policy.
+
+Thank you for considering this submission.
+
+\closing{Sincerely,}
+\end{letter}
+\end{document}

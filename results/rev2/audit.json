@@ -1,0 +1,156 @@
+{
+ "EB": {
+  "enumeration_best+top10": {
+   "n_checked": 11,
+   "n_violating": 0,
+   "details": []
+  },
+  "enumeration_64start": {
+   "n_checked": 25,
+   "n_violating": 0,
+   "details": []
+  },
+  "needle_per_pair": {
+   "n_checked": 10,
+   "n_violating": 4,
+   "details": [
+    {
+     "tag": [
+      "SiO2-IAD",
+      "Al2O3-EB"
+     ],
+     "violations": [
+      "N"
+     ],
+     "seq": [
+      "MgF2-EB",
+      "Al2O3-EB",
+      "SiO2-IAD"
+     ],
+     "thick": [
+      112.064,
+      30.22,
+      13.475
+     ]
+    },
+    {
+     "tag": [
+      "Al2O3-EB",
+      "Ta2O5-IAD"
+     ],
+     "violations": [
+      "N"
+     ],
+     "seq": [
+      "MgF2-EB",
+      "Al2O3-EB"
+     ],
+     "thick": [
+      111.479,
+      27.172
+     ]
+    },
+    {
+     "tag": [
+      "Al2O3-EB",
+      "TiO2-EB"
+     ],
+     "violations": [
+      "N"
+     ],
+     "seq": [
+      "MgF2-EB",
+      "Al2O3-EB"
+     ],
+     "thick": [
+      111.479,
+      27.172
+     ]
+    },
+    {
+     "tag": [
+      "HfO2-EB",
+      "Ta2O5-IAD"
+     ],
+     "violations": [
+      "N"
+     ],
+     "seq": [
+      "MgF2-EB"
+     ],
+     "thick": [
+      98.725
+     ]
+    }
+   ]
+  },
+  "tt_cross_nominal": {
+   "n_checked": 20,
+   "n_violating": 0,
+   "details": []
+  },
+  "cvar_designs": {
+   "n_checked": 100,
+   "n_violating": 0,
+   "details": []
+  }
+ },
+ "MS": {
+  "enumeration_best+top10": {
+   "n_checked": 11,
+   "n_violating": 0,
+   "details": []
+  },
+  "enumeration_64start": {
+   "n_checked": 13,
+   "n_violating": 0,
+   "details": []
+  },
+  "needle_per_pair": {
+   "n_checked": 6,
+   "n_violating": 2,
+   "details": [
+    {
+     "tag": [
+      "HfO2-MS",
+      "Ta2O5-MS"
+     ],
+     "violations": [
+      "N"
+     ],
+     "seq": [
+      "HfO2-MS"
+     ],
+     "thick": [
+      10.0
+     ]
+    },
+    {
+     "tag": [
+      "HfO2-MS",
+      "Nb2O5-MS"
+     ],
+     "violations": [
+      "N"
+     ],
+     "seq": [
+      "HfO2-MS"
+     ],
+     "thick": [
+      10.0
+     ]
+    }
+   ]
+  },
+  "tt_cross_nominal": {
+   "n_checked": 20,
+   "n_violating": 0,
+   "details": []
+  },
+  "cvar_designs": {
+   "n_checked": 100,
+   "n_violating": 0,
+   "details": []
+  }
+ }
+}

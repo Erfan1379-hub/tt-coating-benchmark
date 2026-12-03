@@ -1,0 +1,11 @@
+[needle EB] ['SiO2-IAD', 'Al2O3-EB']: merit=0.01477 R=1.379% N=3 calls=16430
+[needle EB] ['SiO2-IAD', 'HfO2-EB']: merit=0.00628 R=0.601% N=5 calls=24366
+[needle EB] ['SiO2-IAD', 'Ta2O5-IAD']: merit=0.00592 R=0.542% N=5 calls=32595
+[needle EB] ['SiO2-IAD', 'TiO2-EB']: merit=0.00779 R=0.641% N=5 calls=33496
+[needle EB] ['Al2O3-EB', 'HfO2-EB']: merit=0.00302 R=0.272% N=6 calls=29542
+[needle EB] ['Al2O3-EB', 'Ta2O5-IAD']: merit=0.01478 R=1.378% N=2 calls=18562
+[needle EB] ['Al2O3-EB', 'TiO2-EB']: merit=0.01478 R=1.378% N=2 calls=28732
+[needle EB] ['HfO2-EB', 'Ta2O5-IAD']: merit=0.01640 R=1.621% N=1 calls=23138
+[needle EB] ['HfO2-EB', 'TiO2-EB']: merit=0.01235 R=1.091% N=6 calls=20132
+[needle EB] ['Ta2O5-IAD', 'TiO2-EB']: merit=0.01821 R=1.612% N=8 calls=28801
+wrote /home/claude/work/tt-coating/tools/../results/needle_EB.json

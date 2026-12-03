@@ -1,0 +1,4 @@
+sequence ['SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS'] 0.3864249879060864
+0 {'TT': 0.01004, 'Multistart L-BFGS': 0.125, 'Dual annealing': 0.01521} {'TT': 87204, 'Multistart L-BFGS': 366144, 'Dual annealing': 320032}
+1 {'TT': 0.01486, 'Multistart L-BFGS': 0.13743, 'Dual annealing': 0.01012} {'TT': 84975, 'Multistart L-BFGS': 346464, 'Dual annealing': 320032}
+2 {'TT': 0.01043, 'Multistart L-BFGS': 0.165, 'Dual annealing': 0.01001} {'TT': 91461, 'Multistart L-BFGS': 328096, 'Dual annealing': 320032}

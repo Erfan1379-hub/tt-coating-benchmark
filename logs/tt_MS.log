@@ -1,0 +1,21 @@
+[TT MS] seed 0: merit=0.02574 R=2.195% ['SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS'] feas=True t=43.1s
+[TT MS] seed 1: merit=0.01371 R=1.266% ['Nb2O5-MS', 'SiO2-MS', 'Nb2O5-MS', 'SiO2-MS', 'Nb2O5-MS', 'SiO2-MS', 'Nb2O5-MS', 'SiO2-MS'] feas=True t=8.8s
+[TT MS] seed 2: merit=0.00492 R=0.447% ['SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS'] feas=True t=12.7s
+[TT MS] seed 3: merit=0.00487 R=0.440% ['SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS'] feas=True t=6.7s
+[TT MS] seed 4: merit=0.01247 R=1.216% ['HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS'] feas=True t=12.1s
+[TT MS] seed 5: merit=0.01183 R=1.105% ['SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS'] feas=True t=28.9s
+[TT MS] seed 6: merit=0.00561 R=0.458% ['SiO2-MS', 'Nb2O5-MS', 'SiO2-MS', 'Nb2O5-MS', 'SiO2-MS', 'Nb2O5-MS', 'SiO2-MS', 'Nb2O5-MS'] feas=True t=27.5s
+[TT MS] seed 7: merit=0.01001 R=0.862% ['SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS'] feas=True t=12.9s
+[TT MS] seed 8: merit=0.01181 R=1.025% ['SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS'] feas=True t=18.1s
+[TT MS] seed 9: merit=0.01126 R=0.998% ['SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS'] feas=True t=18.3s
+[TT MS] seed 10: merit=0.12124 R=10.892% ['Ta2O5-MS', 'Nb2O5-MS', 'Ta2O5-MS', 'Nb2O5-MS', 'Ta2O5-MS', 'Nb2O5-MS', 'Ta2O5-MS', 'Nb2O5-MS'] feas=True t=6.6s
+[TT MS] seed 11: merit=0.02501 R=2.268% ['SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS'] feas=True t=13.8s
+[TT MS] seed 12: merit=0.00408 R=0.386% ['SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS'] feas=True t=18.3s
+[TT MS] seed 13: merit=0.09260 R=8.506% ['HfO2-MS', 'Ta2O5-MS', 'HfO2-MS', 'Ta2O5-MS', 'HfO2-MS', 'Ta2O5-MS', 'HfO2-MS', 'Ta2O5-MS'] feas=True t=8.8s
+[TT MS] seed 14: merit=0.01140 R=1.090% ['Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS'] feas=True t=10.3s
+[TT MS] seed 15: merit=0.02428 R=2.023% ['SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS'] feas=True t=10.3s
+[TT MS] seed 16: merit=0.01109 R=0.892% ['SiO2-MS', 'Nb2O5-MS', 'SiO2-MS', 'Nb2O5-MS', 'SiO2-MS', 'Nb2O5-MS', 'SiO2-MS', 'Nb2O5-MS'] feas=True t=27.7s
+[TT MS] seed 17: merit=0.09605 R=8.860% ['Ta2O5-MS', 'HfO2-MS', 'Ta2O5-MS', 'HfO2-MS', 'Ta2O5-MS', 'HfO2-MS', 'Ta2O5-MS', 'HfO2-MS'] feas=True t=10.7s
+[TT MS] seed 18: merit=0.01000 R=0.857% ['SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS', 'SiO2-MS', 'HfO2-MS'] feas=True t=23.2s
+[TT MS] seed 19: merit=0.01681 R=1.371% ['SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS', 'SiO2-MS', 'Ta2O5-MS'] feas=True t=21.7s
+wrote /home/claude/work/tt-coating/tools/../results/tt_MS.json

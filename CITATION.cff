@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite it as below."
+title: "tt-coating-benchmark: code and data for benchmarking tensor-train cross and other global optimizers for process-constrained antireflection coating design"
+version: 2.0.0
+date-released: 2026-10-27
+authors:
+  - family-names: Ghapanvari
+    given-names: Erfan
+    affiliation: "School of Physics, Iran University of Science and Technology, Tehran, Iran"
+repository-code: "https://github.com/Erfan1379-hub/tt-coating-benchmark"
+license: MIT
+keywords:
+  - antireflection coatings
+  - global optimization
+  - tensor train
+  - transfer-matrix method
+  - conditional value-at-risk
